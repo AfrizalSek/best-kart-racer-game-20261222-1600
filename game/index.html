@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>DRIFTBANK GP — drift before the board, bank the boost</title>
+<meta name="description" content="Kart racer where every metre of drift banks +0,04s of boost. Release before the glowing BANK board or spin. 24 circuits x2 = 48 layouts, 12 karts, 8 drivers, 6 weathers, 3 surfaces, 4 cups, 60 medals.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<button id="mute" aria-label="Toggle sound">🔊</button>
+<div id="touch" aria-hidden="true">
+  <div class="tcluster left">
+    <button id="t-left" class="tbtn">◀</button>
+    <button id="t-right" class="tbtn">▶</button>
+  </div>
+  <div class="tcluster right">
+    <button id="t-brake" class="tbtn small">BRAKE</button>
+    <button id="t-item" class="tbtn">ITEM</button>
+    <button id="t-drift" class="tbtn drift">DRIFT</button>
+  </div>
+</div>
+<script src="src/data.js"></script>
+<script src="src/trackgen.js"></script>
+<script src="src/kart.js"></script>
+<script src="src/items.js"></script>
+<script src="src/ai.js"></script>
+<script src="src/race.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/render.js"></script>
+<script src="src/hud.js"></script>
+<script src="src/screens.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
