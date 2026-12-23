@@ -326,15 +326,27 @@
     });
   }
 
+  // Thick three-layer drift smoke: dark tyre core, grey body, bright top.
+  // Each puff billows outward and rises as it ages, so a hard drift reads as a
+  // dense cloud trailing both rear wheels, not a wisp.
   function drawSmoke(view, race, kart, proj) {
     var ctx = view.ctx, track = race.track;
     kart.smoke.forEach(function (p) {
       var c = track.at(p.s), pr = proj(c.x + c.ty * p.lat, c.y - c.tx * p.lat, 0.3);
       if (!pr) return;
-      var age = 0.7 - p.life;
-      ctx.fillStyle = 'rgba(240,244,250,' + (p.life * 0.75).toFixed(2) + ')';
-      ctx.beginPath(); ctx.arc(pr.x - p.drift * pr.sc * (0.5 + age * 1.6), pr.y - pr.sc * age * 0.5,
-        Math.max(2, pr.sc * (0.42 + age * 1.9)), 0, 7); ctx.fill();
+      var age = Math.max(0, 0.95 - p.life);
+      var alpha = Math.min(1, p.life * 1.6) * 0.95;
+      var seed = p.seed == null ? 0.5 : p.seed;
+      var cx = pr.x - p.drift * pr.sc * (0.55 + age * 1.65) + (seed - 0.5) * pr.sc * 0.4;
+      var cy = pr.y - pr.sc * (0.16 + age * 0.80);
+      // Capped billow: dense cloud at the tyres, never a screen-filling bubble.
+      var r = Math.min(view.W * 0.085, Math.max(3, pr.sc * (0.40 + age * 1.05) * (0.85 + seed * 0.35)));
+      ctx.fillStyle = 'rgba(232,238,248,' + (alpha * 0.50).toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(cx, cy - r * 0.30, r, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(192,201,216,' + (alpha * 0.78).toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(cx, cy - r * 0.13, r * 0.74, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(108,117,133,' + (alpha * 0.66).toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(cx, cy + r * 0.10, r * 0.46, 0, 7); ctx.fill();
     });
   }
 

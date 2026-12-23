@@ -184,11 +184,21 @@
       race.state = 'race'; race.time = 74.36;
       p.lap = 2; place(p, board - 59, 2.6, 118 / 3.6);
       p.drifting = true; p.driftDir = 1; p.steerVis = 0.9; p.bank = 0.42; p.item = 'rocket'; p.itemCharges = 1;
-      for (var i = 0; i < 9; i++) p.smoke.push({ s: p.s - i * 1.7, lat: p.lat - i * 0.16, life: 0.68 - i * 0.055, drift: 1 });
+      // Dense twin-tyre smoke trail, exactly what live drifting now spawns.
+      for (var i = 0; i < 22; i++) {
+        var puffLife = 0.95 - i * 0.033;
+        p.smoke.push({ s: p.s - 0.9 - i * 0.62, lat: p.lat - 0.55 - i * 0.15, life: puffLife, drift: 1, seed: (i * 37 % 100) / 100 });
+        p.smoke.push({ s: p.s - 0.9 - i * 0.62, lat: p.lat + 0.55 - i * 0.15, life: puffLife, drift: 1, seed: 1 - (i * 37 % 100) / 100 });
+      }
       var ahead = [[11, -3.4], [19, 3.2], [30, -1.4], [43, 4.4]];
       rivals.forEach(function (k, idx) {
         k.lap = idx >= 2 && idx < 4 ? 1 : 2; // two leaders ahead + two backmarkers being lapped
-        if (idx < ahead.length) { place(k, p.s + ahead[idx][0], ahead[idx][1], 31); k.drifting = idx === 1; k.driftDir = 1; }
+        if (idx < ahead.length) {
+          place(k, p.s + ahead[idx][0], ahead[idx][1], 31); k.drifting = idx === 1; k.driftDir = 1;
+          if (k.drifting) for (var j = 0; j < 10; j++) {
+            k.smoke.push({ s: k.s - 0.9 - j * 0.62, lat: k.lat - 0.4 - j * 0.09, life: 0.9 - j * 0.05, drift: 1, seed: (j * 53 % 100) / 100 });
+          }
+        }
         else place(k, p.s - 14 - (idx - 4) * 11, (idx % 2 ? -3.6 : 3.6), 29);
       });
       race.displayPos = 3; race.displayKmh = 118;
@@ -230,6 +240,9 @@
           { name: DB.DRIVERS[1].name, kart: DB.KARTS[2].name }],
         stats: p.stats, cupPoints: []
       };
+      // Cabinet unlocks computed from the staged stats above, not hardcoded:
+      // S grade + banked 3,84s + best drift 0,64s + no spin + clean sheet.
+      race.newMedals = DB.awardMedals(race, race.result);
       race.displayPos = 1; race.displayKmh = 115;
     }
     DB.updatePositions(race);

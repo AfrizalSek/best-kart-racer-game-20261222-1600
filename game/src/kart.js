@@ -11,7 +11,8 @@
       steerVis: 0, driftDir: 0, drifting: false, bank: 0, boostTime: 0, boostPower: 0,
       spinTime: 0, spinCount: 0, shieldTime: 0, starTime: 0, item: null, itemCharges: 0,
       finished: false, finishTime: 0, gridSlot: gridSlot, smoke: [], wheelSpin: 0,
-      stats: { bankedTotal: 0, bestDrift: 0, spins: 0, hitsTaken: 0, rocketsHit: 0, shortcutLaps: 0, placesGained: 0 },
+      lapStart: 0,
+      stats: { bankedTotal: 0, bestDrift: 0, spins: 0, hitsTaken: 0, rocketsHit: 0, shortcutLaps: 0, placesGained: 0, starUsed: false, bestLap: 0, fastestLap: false },
       ai: { latTarget: 0, think: Math.random() * 0.4, driftPlan: 0, itemTimer: 0 }
     };
   };
@@ -90,7 +91,10 @@
           var metres = kart.speed * dt;
           kart.bank = Math.min(DB.BANK_CAP, kart.bank + metres * DB.BANK_PER_METRE * kart.def.drift);
           kart.speed -= 1.1 * dt; // drift scrub, repaid with interest at the board
-          if (race.tick % 2 === 0) kart.smoke.push({ s: kart.s, lat: kart.lat, life: 0.7, drift: kart.driftDir });
+          // Thick twin-tyre smoke: both rear wheels puff every tick while drifting.
+          var puffSeed = ((race.tick * 37) % 100) / 100;
+          kart.smoke.push({ s: kart.s - 0.9, lat: kart.lat - 0.55, life: 0.95, drift: kart.driftDir, seed: puffSeed });
+          kart.smoke.push({ s: kart.s - 0.9, lat: kart.lat + 0.55, life: 0.95, drift: kart.driftDir, seed: 1 - puffSeed });
         }
       }
       var latTargetVel = input.steer * steerPower + (kart.drifting ? kart.driftDir * 3.2 : 0)
@@ -122,6 +126,12 @@
     if (prevS > track.length * 0.82 && kart.s < track.length * 0.18 && kart.sector === 3) {
       kart.sector = 0;
       if (!kart.finished) {
+        // Real lap timing feeds the Lap Record medal check.
+        var lapTime = race.time - kart.lapStart;
+        if (lapTime > 5 && (!kart.stats.bestLap || lapTime < kart.stats.bestLap)) {
+          kart.stats.bestLap = lapTime;
+        }
+        kart.lapStart = race.time;
         kart.lap++;
         if (inShortcut || kart.usedShortcutThisLap) kart.stats.shortcutLaps++;
         kart.usedShortcutThisLap = false;

@@ -53,7 +53,8 @@
       ctx.fillText('ITEM — hit a ? box', W - 252 * u, 102 * u);
     }
 
-    drawBankMeter(view, race, u);
+    // Finish screen owns the lower centre (podium + medal cabinet).
+    if (race.state !== 'finish') drawBankMeter(view, race, u);
     drawBanner(view, race, u);
     drawMinimap(view, race, u);
 
@@ -111,28 +112,38 @@
     else if (p.drifting && p.bank > 0.04) {
       var boardDist = DB.nextBoard(race.track, p.s);
       var secs = p.speed > 1 ? boardDist / p.speed : 9;
-      text = 'DRIFT +' + DB.fmt(p.bank, 2) + 's BANKED — RELEASE BEFORE THE BOARD OR SPIN · ' + DB.fmt(secs, 1) + 's';
+      // Two lines, quantified: the decision on top, the rate + countdown below.
+      text = 'DRIFT +' + DB.fmt(p.bank, 2) + 's BANKED — RELEASE BEFORE THE BOARD OR SPIN';
+      sub = '+0,04s PER METRE OF DRIFT · BOARD IN ' + DB.fmt(secs, 1) + 's';
       hot = secs < 2.2;
     } else if (p.boostTime > 0.15) {
       text = 'BANKED! BOOST +' + DB.fmt(p.boostTime, 2) + 's';
     }
     if (!text) return;
-    ctx.font = '900 ' + Math.round(34 * u) + 'px system-ui, sans-serif';
+    ctx.font = '900 ' + Math.round(37 * u) + 'px system-ui, sans-serif';
     var tw = ctx.measureText(text).width;
-    var w = Math.min(W - 24 * u, tw + 44 * u), h = 58 * u;
-    var x = W / 2 - w / 2, y = 132 * u;
-    ctx.fillStyle = hot ? 'rgba(160,26,26,0.92)' : 'rgba(12,60,44,0.90)';
+    var w = Math.min(W - 24 * u, tw + 48 * u), h = sub ? 92 * u : 58 * u;
+    var x = W / 2 - w / 2, y = 128 * u;
+    ctx.fillStyle = hot ? 'rgba(160,26,26,0.94)' : 'rgba(12,60,44,0.92)';
     DB.roundRect(ctx, x, y, w, h, 14 * u); ctx.fill();
     ctx.strokeStyle = '#ffd76e'; ctx.lineWidth = 3; ctx.stroke();
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
     // Shrink to fit rather than overflow (portrait).
-    var size = 34 * u;
+    var size = 37 * u;
     while (ctx.measureText(text).width > w - 30 * u && size > 15) {
       size -= 2; ctx.font = '900 ' + Math.round(size) + 'px system-ui, sans-serif';
     }
-    ctx.fillText(text, W / 2, y + h * 0.68);
-    if (sub) { ctx.fillText(sub, W / 2, y + h + 26 * u); }
+    ctx.fillText(text, W / 2, y + (sub ? 42 * u : h * 0.68));
+    if (sub) {
+      ctx.fillStyle = '#ffd76e';
+      ctx.font = '900 ' + Math.round(27 * u) + 'px system-ui, sans-serif';
+      var subSize = 27 * u;
+      while (ctx.measureText(sub).width > w - 30 * u && subSize > 13) {
+        subSize -= 2; ctx.font = '900 ' + Math.round(subSize) + 'px system-ui, sans-serif';
+      }
+      ctx.fillText(sub, W / 2, y + 78 * u);
+    }
   }
 
   function drawMinimap(view, race, u) {

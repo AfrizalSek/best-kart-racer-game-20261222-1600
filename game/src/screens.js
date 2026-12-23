@@ -58,6 +58,12 @@
     ctx.fillStyle = 'rgba(255,255,255,0.88)';
     ctx.font = '700 ' + Math.round(23 * u) + 'px system-ui, sans-serif';
     ctx.fillText('Steer ←→/AD · Gas ↑/W · Brake ↓/S · DRIFT Shift/Space · Item E · R reverse · M mute', W / 2, by + 4 * 68 * u + 88 * u);
+    // Medal cabinet progress, live from the same state the finish screen shows.
+    var cab = DB.medalCabinet();
+    ctx.fillStyle = '#ffb81e';
+    ctx.font = '900 ' + Math.round(24 * u) + 'px system-ui, sans-serif';
+    ctx.fillText('🏆 MEDAL CABINET — ' + cab.unlocked + '/' + cab.total +
+      ' UNLOCKED · 15 CONDITIONS × 4 CUPS', W / 2, H - 108 * u);
     ctx.fillStyle = '#ffd76e';
     var sSize = 25 * u;
     ctx.font = '900 ' + Math.round(sSize) + 'px system-ui, sans-serif';
@@ -122,11 +128,11 @@
     // Podium panel: top 3 + player line + grade.
     var pw = Math.min(760 * u, W - 40 * u), px = W / 2 - pw / 2, py = 234 * u;
     ctx.fillStyle = 'rgba(10,14,34,0.90)';
-    DB.roundRect(ctx, px, py, pw, 356 * u, 18 * u); ctx.fill();
+    DB.roundRect(ctx, px, py, pw, 308 * u, 18 * u); ctx.fill();
     ctx.strokeStyle = 'rgba(255,215,110,0.7)'; ctx.lineWidth = 3; ctx.stroke();
     var medals = ['🥇', '🥈', '🥉'];
     res.order.slice(0, 5).forEach(function (entry, idx) {
-      var y = py + 54 * u + idx * 48 * u;
+      var y = py + 50 * u + idx * 44 * u;
       ctx.textAlign = 'left';
       ctx.font = '900 ' + Math.round(32 * u) + 'px system-ui, sans-serif';
       ctx.fillStyle = entry.name === 'YOU' ? '#3ce8a8' : '#ffffff';
@@ -140,7 +146,7 @@
     ctx.fillStyle = '#ffffff';
     ctx.font = '800 ' + Math.round(26 * u) + 'px system-ui, sans-serif';
     ctx.fillText('Time ' + DB.fmtTime(res.time) + ' · Banked +' + DB.fmt(res.stats.bankedTotal, 2) + 's · Best drift +' +
-      DB.fmt(res.stats.bestDrift, 2) + 's · Spins ' + res.stats.spins, W / 2, py + 316 * u);
+      DB.fmt(res.stats.bestDrift, 2) + 's · Spins ' + res.stats.spins, W / 2, py + 280 * u);
     // Grade badge.
     var gx = px + pw - 64 * u, gy = py + 70 * u;
     ctx.fillStyle = res.grade === 'S' ? '#ffb81e' : '#2b6fd6';
@@ -149,11 +155,14 @@
     ctx.fillStyle = '#15181f';
     ctx.font = '900 ' + Math.round(62 * u) + 'px system-ui, sans-serif';
     ctx.fillText(res.grade, gx, gy + 22 * u);
+    // Medal cabinet under the podium: real unlocked count + this cup's discs.
+    if (race.newMedals == null) race.newMedals = DB.awardMedals(race, res);
+    DB.drawMedalCabinet(view, race, px, py + 322 * u, pw, u);
     ctx.fillStyle = '#3ce8a8';
     ctx.font = '900 ' + Math.round(30 * u) + 'px system-ui, sans-serif';
     var next = race.cup != null && race.cupRace < 4
       ? 'ENTER — NEXT CUP RACE ' + (race.cupRace + 2) + '/5 · +' + res.points + ' PTS'
       : 'ENTER — BACK TO MENU';
-    ctx.fillText(next, W / 2, py + 356 * u + 44 * u);
+    ctx.fillText(next, W / 2, py + 486 * u);
   };
 })();

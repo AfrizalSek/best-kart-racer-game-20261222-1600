@@ -38,7 +38,10 @@ podium, an S–D grade, and cup points across 5-race cups.
 - **8 named AI drivers** with temperaments (skill, aggression, drift love, item cunning)
   plus 3 club racers and you = 12-kart grid; AI drift, bank, boost, spin and use items
 - **6 weathers** (grip + visibility + rain/snow) · **3 surfaces** (asphalt, cobble/ice, gravel)
-- **4 cups × 5 races** with points · **60 medals** (15 conditions × 4 cups)
+- **4 cups × 5 races** with points · **60 medals** (15 conditions × 4 cups) in a
+  persistent medal cabinet — each unlocks only when a finished race's stats prove
+  its condition (banked seconds, best drift, spins, rocket hits, lap times…),
+  shown on the finish screen and menu
 
 Counts are auditable in-game via `window.__game.counts()`.
 

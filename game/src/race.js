@@ -72,6 +72,8 @@
     if (p.finished && race.state === 'race') {
       race.state = 'finish';
       race.result = DB.raceResult(race);
+      // Medals unlock from this race's proven stats; cabinet shows the new ones.
+      race.newMedals = DB.awardMedals(race, race.result);
       race.events.push({ type: 'raceFinish', result: race.result });
     }
     return race.events;
@@ -105,9 +107,18 @@
       var idx = race.karts.indexOf(kart);
       cupPoints[idx] += DB.CUP_POINTS[i] || 0;
     });
+    // Medal evidence: winning margin over P2 and fastest lap of the field.
+    var margin = null;
+    if (p.position === 1 && race.order[1] && race.order[1].finished) {
+      margin = race.order[1].finishTime - p.finishTime;
+    }
+    var bestFieldLap = Math.min.apply(null, race.karts.map(function (k) {
+      return k.stats.bestLap > 0 ? k.stats.bestLap : Infinity;
+    }));
+    p.stats.fastestLap = p.stats.bestLap > 0 && p.stats.bestLap <= bestFieldLap;
     return {
       position: p.position, time: race.time, grade: DB.gradeFor(p.position, p.stats),
-      points: points, cupPoints: cupPoints,
+      points: points, cupPoints: cupPoints, margin: margin,
       order: race.order.map(function (k) { return { name: k.name, kart: k.def.name, finished: k.finished }; }),
       stats: p.stats
     };

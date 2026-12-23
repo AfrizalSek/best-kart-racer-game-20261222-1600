@@ -77,7 +77,7 @@
       kart.itemCharges--;
       if (kart.itemCharges <= 0) kart.item = null;
     } else if (item === 'shield') { kart.shieldTime = 7; kart.item = null; }
-    else if (item === 'star') { kart.starTime = 5.5; kart.item = null; }
+    else if (item === 'star') { kart.starTime = 5.5; kart.item = null; kart.stats.starUsed = true; }
     else if (item === 'banana') {
       race.bananas.push({ s: DB.wrapS(kart.s - 4, race.track.length), lat: kart.lat, owner: kart, age: 0 });
       kart.item = null;
